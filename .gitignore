@@ -1,0 +1,8 @@
+*.o
+*.so
+*.d
+target/
+.vscode/
+.idea/
+*.swp
+.DS_Store
