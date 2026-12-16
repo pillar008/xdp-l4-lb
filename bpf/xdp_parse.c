@@ -1,6 +1,9 @@
+#include <linux/in.h>
 #include <linux/bpf.h>
 #include <linux/if_ether.h>
 #include <linux/ip.h>
+#include <linux/tcp.h>
+#include <linux/udp.h>
 #include <bpf/bpf_helpers.h>
 #include <bpf/bpf_endian.h>
 
@@ -23,10 +26,33 @@ int xdp_ipv4_filter(struct xdp_md *ctx) {
         return XDP_DROP;
     }
 
-    if (iph->ihl < 5) {
+    __u32 ihl_bytes = (__u32)iph->ihl * 4;
+    if (ihl_bytes < sizeof(*iph)) {
         return XDP_DROP;
     }
 
+    void *l4_hdr = (void *)iph + ihl_bytes;
+    __u16 sport = 0;
+    __u16 dport = 0;
+
+    if (iph->protocol == IPPROTO_TCP) {
+        struct tcphdr *tcph = l4_hdr;
+        if ((void *)(tcph + 1) > data_end) {
+            return XDP_DROP;
+        }
+        sport = bpf_ntohs(tcph->source);
+        dport = bpf_ntohs(tcph->dest);
+    } else if (iph->protocol == IPPROTO_UDP) {
+        struct udphdr *udph = l4_hdr;
+        if ((void *)(udph + 1) > data_end) {
+            return XDP_DROP;
+        }
+        sport = bpf_ntohs(udph->source);
+        dport = bpf_ntohs(udph->dest);
+    }
+
+    (void)sport;
+    (void)dport;
     return XDP_PASS;
 }
 
