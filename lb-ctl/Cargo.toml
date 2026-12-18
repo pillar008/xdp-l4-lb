@@ -1,0 +1,8 @@
+[package]
+name = "lb-ctl"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+aya = "0.13"
+anyhow = "1"

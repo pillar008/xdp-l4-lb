@@ -6,3 +6,5 @@ target/
 .idea/
 *.swp
 .DS_Store
+lb-ctl/target/
+bpf/*.bpf.o
