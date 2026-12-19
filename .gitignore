@@ -8,3 +8,5 @@ target/
 .DS_Store
 lb-ctl/target/
 bpf/*.bpf.o
+lb-ctl/target/
+bpf/*.bpf.o
