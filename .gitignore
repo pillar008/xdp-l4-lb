@@ -10,3 +10,5 @@ lb-ctl/target/
 bpf/*.bpf.o
 lb-ctl/target/
 bpf/*.bpf.o
+lb-ctl/target/
+bpf/*.bpf.o
