@@ -7,7 +7,8 @@ for ns in ns-client ns-lb ns-be1 ns-be2; do
 done
 
 if ! ip netns exec ns-lb ip link show veth-lb-cli >/dev/null 2>&1; then
-  ip link add veth-cli-lb type veth peer name veth-lb-cli
+  ip link del veth-cli-lb 2>/dev/null || true
+      ip link add veth-cli-lb type veth peer name veth-lb-cli
   ip link set veth-cli-lb netns ns-client
   ip link set veth-lb-cli netns ns-lb
 fi
@@ -54,6 +55,7 @@ mount -t bpf bpf /sys/fs/bpf 2>/dev/null || true
 rm -rf /sys/fs/bpf/xdp_lb
 mkdir -p /sys/fs/bpf/xdp_lb
 bpftool prog load "$REPO_DIR/bpf/xdp_lb.bpf.o" /sys/fs/bpf/xdp_lb/prog type xdp pinmaps /sys/fs/bpf/xdp_lb
+nsenter --net=/var/run/netns/ns-lb ip link set dev veth-lb-cli xdp off 2>/dev/null || true
 nsenter --net=/var/run/netns/ns-lb bpftool net attach xdp pinned /sys/fs/bpf/xdp_lb/prog dev veth-lb-cli
 
 "$REPO_DIR/scripts/lb-ctl.sh" config set --vip 10.10.0.2 --port 8080
